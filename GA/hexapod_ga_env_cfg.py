@@ -68,7 +68,6 @@ class HexapodGAEnvCfg(DirectRLEnvCfg):
     robot_name: str = "robot"
     base_body_name: str = "base_link"
 
-    # REEMPLAZAR por los nombres reales de tus joints
     leg_joint_names: dict = {
         1: ("base1", "shoulder1", "elbow1"),
         2: ("base2", "shoulder2", "elbow2"),
@@ -112,7 +111,7 @@ class HexapodGAEnvCfg(DirectRLEnvCfg):
 
     # control
     max_joint_step: float = 0.5
-    omega_cap: float = 4.0
+    omega_cap: float = 10.0
 
     kp: float = 0.3
     kd: float = 0.6

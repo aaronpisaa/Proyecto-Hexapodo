@@ -31,8 +31,8 @@ def make_bounds():
     ub += [ 0.04, 0.16, -1.18,  0.05]
 
     # frecuencia
-    lb += [3.0, 3.8]   # omega_min, omega_max
-    ub += [4.2, 6.0]
+    lb += [4.0, 4.8]   # omega_min, omega_max
+    ub += [5.2, 7.0]
 
     # gains
     lb += [0.0, 0.0, 0.0, 0.0]   # k_stride, k_turn, k_lift, phi_skew_max

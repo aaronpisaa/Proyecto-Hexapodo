@@ -215,4 +215,4 @@ def main():
 if __name__ == "__main__":
     main()
 
-#./isaaclab.sh -p source/hexapod_dev/GA/replay_ga.py --genome source/hexapod_dev/GA/ga_results_isaaclab/best_genome.json ---record -video_path source/hexapod_dev/GA/ga_results_isaaclab/replay.mp4 --steps 1500 --g 0.5 --tau 0.0 --lift 0.25 --device cuda:0
+#./isaaclab.sh -p source/hexapod_dev/GA/replay_ga.py --record --video_path source/hexapod_dev/GA/ga_results_isaaclab/replay.mp4 --genome source/hexapod_dev/GA/ga_results_isaaclab/best_genome.json --steps 1500 --g 0.65 --tau 0.0 --lift 0.40  --device cuda:0
