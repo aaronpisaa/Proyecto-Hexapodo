@@ -6,6 +6,8 @@ videos/
 wandb/
 data/
 datasets/
+logs/ 
+
 *.pt
 *.pth
 *.onnx
