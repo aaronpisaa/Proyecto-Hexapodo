@@ -6,7 +6,7 @@ videos/
 wandb/
 data/
 datasets/
-logs/ 
+logs/*
 
 *.pt
 *.pth
