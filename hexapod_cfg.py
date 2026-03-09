@@ -5,10 +5,14 @@ import isaaclab.sim as sim_utils
 from isaaclab.assets import ArticulationCfg
 from isaaclab.actuators import ImplicitActuatorCfg
 
-HEXAPOD_USD_PATH = (
-    "/workspace/isaaclab/source/isaaclab_assets/data/Robots/CustomHexapod/hexapod_camera.usd"
+from pathlib import Path
+
+PROJECT_ROOT = next(
+    p for p in [Path(__file__).resolve(), *Path(__file__).resolve().parents]
+    if p.name == "fusion_hexapod"
 )
 
+HEXAPOD_USD_PATH = PROJECT_ROOT / "CustomHexapod" / "hexapod_camera.usd"
 HEXAPOD_CFG = ArticulationCfg(
     prim_path="/World/Hexapod",
     spawn=sim_utils.UsdFileCfg(
