@@ -1,0 +1,18 @@
+# ignorar generados, pero no assets fuente
+checkpoints/
+runs/
+outputs/
+videos/
+wandb/
+data/
+datasets/
+*.pt
+*.pth
+*.onnx
+*.npy
+*.npz
+.venv/
+__pycache__/
+.vscode/
+.idea/
+.env
