@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from .hexapod_lowlevel_6phase_env import HexapodLowLevel6PhaseEnv
 from .hexapod_highlevel_env_cfg import HexapodHighLevelEnvCfg
-from ..models.vae_encoder import FrozenVAEEncoder
+from ..models.vae_depth import FrozenVAEEncoder
 from ..controller.lowlevel_runtime import LowLevelRuntime
 
 
