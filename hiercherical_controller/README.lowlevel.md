@@ -105,7 +105,7 @@ Configura el robot en Isaac Lab:
 - actuadores
 - estado inicial
 
-### `controller/mapper2.py`
+### `controller/mapper.py`
 Convierte:
 
 ```python
@@ -191,8 +191,6 @@ La configuración actual para el low-level 6 fases es:
 action_space = 10
 ```
 
-Ajusta este valor si modificas el número de residuales usados por el adapter o por el CPG.
-
 ---
 
 ## Reward actual
@@ -277,65 +275,11 @@ Eso quedará para el **high-level PPO** después.
 
 ---
 
-## Próximo paso: navegación jerárquica
-
-Cuando el low-level esté suficientemente entrenado, el siguiente paso es congelarlo o semi-congelarlo y montar encima un high-level PPO.
-
-Ese high-level observará, por ejemplo:
-
-- objetivo local
-- heading al objetivo
-- distancia al objetivo
-- latente visual de un VAE congelado
-- estado resumido del robot
-
-Y producirá justamente los comandos ricos:
-
-```python
-[vx_cmd, wz_cmd, step_height, step_length, clearance, gait_mix]
-```
-
-que el low-level ya sabrá ejecutar.
-
----
-
-## Buenas prácticas
-
-- usa imports absolutos tipo `from fusion_hexapod...`
-- no mezcles control, entorno y scripts de entrenamiento en la misma carpeta
-- mantén el `Mapper` separado del `CPG`
-- mantén el low-level reusable y desacoplado del high-level
-- usa `usd_path` siempre como `str`
-- valida que `observation_space` y `action_space` coincidan exactamente con los tensores reales
-- prueba primero con pocos envs y luego escala a 64 o 128
-
----
-
-## Debug rápido
-
-Si aparece error de shape en observaciones o acciones, revisa:
-
-```python
-print(obs.shape)
-print(self.cfg.observation_space)
-print(self.cfg.action_space)
-```
-
-La observación real por entorno debe coincidir exactamente con `observation_space`.
-
----
-
 ## Estado actual del proyecto
 
 Esta versión ya deja listo el proyecto para:
 
 - locomoción low-level reusable
-- transición a jerarquía
 - experimentos con tripod / ripple / wave
-- futura integración con obstáculos y percepción
 
 ---
-
-## Licencia / uso interno
-
-Ajusta esta sección según cómo quieras publicar o mantener el proyecto.
