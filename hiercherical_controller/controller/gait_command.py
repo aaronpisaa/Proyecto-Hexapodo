@@ -11,4 +11,5 @@ class RichCommand:
     step_height: float
     step_length: float
     clearance: float
-    gait_mix: float
+    gait_id: float   # 0 tripod, 1 ripple, 2 wave
+    gait_mix: float  # fine tuning continuo en [-1, 1]

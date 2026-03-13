@@ -18,14 +18,14 @@ class Policy(GaussianMixin, Model):
         act_dim = self.num_actions
 
         self.net = torch.nn.Sequential(
-            torch.nn.Linear(obs_dim, 256),
+            torch.nn.Linear(obs_dim, 512),
             torch.nn.ELU(),
-            torch.nn.Linear(256, 256),
+            torch.nn.Linear(512, 512),
             torch.nn.ELU(),
-            torch.nn.Linear(256, 128),
+            torch.nn.Linear(512, 256),
             torch.nn.ELU(),
         )
-        self.mean_layer = torch.nn.Linear(128, act_dim)
+        self.mean_layer = torch.nn.Linear(256, act_dim)
         self.log_std = torch.nn.Parameter(torch.zeros(act_dim))
 
     def compute(self, inputs, role=""):

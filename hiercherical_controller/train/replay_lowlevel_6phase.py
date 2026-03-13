@@ -21,7 +21,7 @@ from isaaclab.app import AppLauncher
 #   --video_folder source/fusion_hexapod/videos/lowlevel_6phase \
 #   --video_length 1000 \
 #   --csv_path source/fusion_hexapod/videos/lowlevel_6phase/replay_debug.csv
-#   --enable_cameras
+#--enable_cameras
 # =============================================================================
 
 parser = argparse.ArgumentParser(description="Replay low-level 6phase PPO v2")
