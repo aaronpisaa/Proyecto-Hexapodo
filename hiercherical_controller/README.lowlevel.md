@@ -92,6 +92,9 @@ Donde:
   - `2 = wave`
 - `gait_mix`: sesgo continuo para transición/adaptación del gait
 
+### Nota
+Quisiera volver a probar solo con un gait, ya que fui muy ambicioso modificando mucho a la vez, pasar denuevo a hopf anterior especidifcado para tripod y un pseudo ripple 
+
 ### Observación importante
 
 Antes el proyecto estaba descrito como si el comando rico fuera de 6 componentes.  
