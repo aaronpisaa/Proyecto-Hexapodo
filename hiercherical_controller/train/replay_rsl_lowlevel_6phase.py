@@ -297,14 +297,14 @@ class CsvLogger:
 
 
 def print_header():
-    print("=" * 196, flush=True)
+    print("=" * 176, flush=True)
     print(
         f"{'step':>7} | {'ep':>4} | {'reward':>10} | {'track':>10} | {'done':>4} | "
         f"{'vx_cmd':>8} | {'vx_meas':>8} | {'wz_cmd':>8} | {'wz_meas':>8} | "
-        f"{'gait':>4} | {'mix':>7} | {'freq':>7} | {'step_h':>7} | {'step_l':>7} | {'clear':>7} | actions",
+        f"{'freq':>7} | {'step_h':>7} | {'step_l':>7} | {'clear':>7} | actions",
         flush=True,
     )
-    print("=" * 196, flush=True)
+    print("=" * 176, flush=True)
 
 
 def print_row(i, episode_idx, reward0, tracking0, d, action_list):
@@ -314,7 +314,6 @@ def print_row(i, episode_idx, reward0, tracking0, d, action_list):
         f"{i:7d} | {episode_idx:4d} | {reward0:+10.4f} | {tracking_str:>10} | {int(d.get('done', 0)):4d} | "
         f"{float(d.get('vx_cmd', 0.0)):8.3f} | {float(d.get('vx_meas', 0.0)):8.3f} | "
         f"{float(d.get('wz_cmd', 0.0)):8.3f} | {float(d.get('wz_meas', 0.0)):8.3f} | "
-        f"{int(d.get('gait_id', 0)):4d} | {float(d.get('gait_mix', 0.0)):7.3f} | "
         f"{float(d.get('freq_hz', 0.0)):7.3f} | {float(d.get('step_h', 0.0)):7.3f} | "
         f"{float(d.get('step_l', 0.0)):7.3f} | {float(d.get('clearance', 0.0)):7.3f} | "
         f"{action_str}",
@@ -452,8 +451,6 @@ def main():
         "episode_tracking_running",
         "episode_tracking_steps",
         "episode_len_running",
-        "gait_id",
-        "gait_mix",
         "vx_cmd",
         "vx_meas",
         "wz_cmd",
@@ -518,8 +515,6 @@ def main():
                 "done": done0,
                 "terminated": term0,
                 "truncated": trunc0,
-                "gait_id": int(debug_row.get("gait_id", 0)),
-                "gait_mix": float(debug_row.get("gait_mix", 0.0)),
                 "vx_cmd": float(debug_row.get("vx_cmd", 0.0)),
                 "vx_meas": float(debug_row.get("vx_meas", 0.0)),
                 "wz_cmd": float(debug_row.get("wz_cmd", 0.0)),
@@ -551,8 +546,6 @@ def main():
                 "episode_tracking_running": episode_tracking_sum,
                 "episode_tracking_steps": episode_tracking_steps,
                 "episode_len_running": episode_len,
-                "gait_id": int(d.get("gait_id", 0)),
-                "gait_mix": float(d.get("gait_mix", 0.0)),
                 "vx_cmd": float(d.get("vx_cmd", 0.0)),
                 "vx_meas": float(d.get("vx_meas", 0.0)),
                 "wz_cmd": float(d.get("wz_cmd", 0.0)),

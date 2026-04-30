@@ -15,7 +15,7 @@ from pathlib import Path
 from isaaclab.app import AppLauncher
 
 parser = argparse.ArgumentParser(description="Entrena low-level PPO 6 fases v3")
-parser.add_argument("--num_envs", type=int, default=24)
+parser.add_argument("--num_envs", type=int, default=64)
 parser.add_argument("--max_iterations", type=int, default=1200)
 parser.add_argument("--checkpoint", type=str, default=None)
 parser.add_argument(

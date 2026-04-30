@@ -63,9 +63,9 @@ class HexapodLowLevel6PhaseEnvCfg(DirectRLEnvCfg):
     # [d_freq, d_step_len, d_step_h, d_k, dphi_1, dphi_2, dphi_3, dphi_4, dphi_5, dphi_6]
     action_space: int = 10
 
-    # 18 pos + 18 vel + 3 lin vel b + 3 ang vel b + 3 gravity proj +
-    # 1 body_z + 2 roll_pitch + 7 rich command + 10 prev_actions + 2 tracking errors = 67
-    observation_space: int = 67
+    # 3 lin vel b + 3 ang vel b + 3 gravity proj + 1 body_z +
+    # 6 sin(phi) + 6 cos(phi) CPG clock + 5 rich command + 10 prev_actions = 37
+    observation_space: int = 37
     state_space: int = 0
 
     robot_name: str = "robot"
@@ -83,9 +83,9 @@ class HexapodLowLevel6PhaseEnvCfg(DirectRLEnvCfg):
     leg_order = (1, 2, 3, 4, 5, 6)
 
     # rich command:
-    # [vx_cmd, wz_cmd, step_height, step_length, clearance, gait_id, gait_mix]
+    # [vx_cmd, wz_cmd, step_height, step_length, clearance]
     command_resample_s: float = 4.0
-    max_d_cmd_rich = (0.10, 0.15, 0.08, 0.08, 0.04, 1.00, 0.10)
+    max_d_cmd_rich = (0.10, 0.15, 0.08, 0.08, 0.04)
 
     max_lateral: float = 1.50
     roll_limit: float = math.pi / 3.0
@@ -118,18 +118,12 @@ class HexapodLowLevel6PhaseEnvCfg(DirectRLEnvCfg):
 
     rew_height_band: float = 0.80
     rew_height_band_bonus: float = 0.60
-    rew_height_center: float = 0.25
+    rew_height_center: float = 0.80
 
-    rew_action_rate: float = 0.06
+    rew_action_rate: float = 0.01
     rew_joint_smooth: float = 0.05
     rew_joint_acc: float = 0.02
-    rew_energy_proxy: float = 0.02
-    rew_gait_switch_penalty: float = 0.30
-
-    rew_tripod_speed_bonus: float = 0.00
-    rew_ripple_smooth_bonus: float = 0.10
-    rew_wave_stability_bonus: float = 0.00
-
+    rew_energy_proxy: float = 0.002
     rew_base_contact: float = 20.0
     rew_out_of_band_timeout: float = 10.0
     rew_hard_fall: float = 150.0
@@ -153,7 +147,11 @@ class HexapodLowLevel6PhaseEnvCfg(DirectRLEnvCfg):
     warm_hip_spread: float = 0.0
 
     # default rich command
-    default_rich_command = (0.20, 0.0, 0.28, 0.32, 0.06, 1.0, 0.0)
+    default_rich_command = (0.20, 0.0, 0.28, 0.32, 0.06)
+
+    # Debug rows are convenient for replay/checkpoint metrics, but Python-side
+    # per-env logging is expensive during training with many environments.
+    debug_env_count: int = 1
 
     # -------------------------------------------------------------------------
     # CURRICULUM
@@ -183,18 +181,17 @@ class HexapodLowLevel6PhaseEnvCfg(DirectRLEnvCfg):
     curriculum_hard_weight_end: float = 0.50
 
     # ---------------- EASY ----------------
-    curriculum_vx_max_easy: float = 0.20
-    curriculum_wz_max_easy: float = 0.08
+    curriculum_vx_max_easy: float = 0.30
+    curriculum_wz_max_easy: float = 0.12
     curriculum_step_h_min_easy: float = 0.26
     curriculum_step_h_max_easy: float = 0.30
     curriculum_step_l_min_easy: float = 0.28
     curriculum_step_l_max_easy: float = 0.34
     curriculum_clearance_min_easy: float = 0.05
     curriculum_clearance_max_easy: float = 0.08
-    curriculum_gait_mix_abs_easy: float = 0.00
 
     # ---------------- MEDIUM ----------------
-    curriculum_vx_max_medium: float = 0.40
+    curriculum_vx_max_medium: float = 0.55
     curriculum_wz_max_medium: float = 0.25
     curriculum_step_h_min_medium: float = 0.24
     curriculum_step_h_max_medium: float = 0.34
@@ -202,7 +199,6 @@ class HexapodLowLevel6PhaseEnvCfg(DirectRLEnvCfg):
     curriculum_step_l_max_medium: float = 0.38
     curriculum_clearance_min_medium: float = 0.04
     curriculum_clearance_max_medium: float = 0.10
-    curriculum_gait_mix_abs_medium: float = 0.15
 
     # ---------------- HARD ----------------
     curriculum_vx_max_hard: float = 0.70
@@ -213,10 +209,6 @@ class HexapodLowLevel6PhaseEnvCfg(DirectRLEnvCfg):
     curriculum_step_l_max_hard: float = 0.55
     curriculum_clearance_min_hard: float = 0.03
     curriculum_clearance_max_hard: float = 0.16
-    curriculum_gait_mix_abs_hard: float = 0.40
-
-    curriculum_tripod_enable_at: float = 0.70
-    curriculum_wave_enable_at: float = 0.95
 
     curriculum_height_band_easy = (0.10, 0.34)
     curriculum_height_band_hard = (0.11, 0.30)
@@ -236,8 +228,8 @@ class HexapodLowLevel6PhaseEnvCfg(DirectRLEnvCfg):
     curriculum_rew_track_wz_easy: float = 1.2
     curriculum_rew_track_wz_hard: float = 2.2
 
-    curriculum_rew_action_rate_easy: float = 0.03
-    curriculum_rew_action_rate_hard: float = 0.06
+    curriculum_rew_action_rate_easy: float = 0.01
+    curriculum_rew_action_rate_hard: float = 0.03
 
     curriculum_rew_joint_smooth_easy: float = 0.03
     curriculum_rew_joint_smooth_hard: float = 0.05
@@ -245,5 +237,5 @@ class HexapodLowLevel6PhaseEnvCfg(DirectRLEnvCfg):
     curriculum_rew_joint_acc_easy: float = 0.01
     curriculum_rew_joint_acc_hard: float = 0.02
 
-    curriculum_rew_energy_easy: float = 0.01
-    curriculum_rew_energy_hard: float = 0.02
+    curriculum_rew_energy_easy: float = 0.002
+    curriculum_rew_energy_hard: float = 0.008

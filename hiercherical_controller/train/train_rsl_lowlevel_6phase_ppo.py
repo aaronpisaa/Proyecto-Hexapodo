@@ -26,13 +26,28 @@ from isaaclab.app import AppLauncher
 # -----------------------------------------------------------------------------
 parser = argparse.ArgumentParser(description="Train low-level PPO 6-phase with RSL-RL")
 
-parser.add_argument("--num_envs", type=int, default=24)
+parser.add_argument("--num_envs", type=int, default=32)
 parser.add_argument("--max_iterations", type=int, default=2000)
 parser.add_argument("--seed", type=int, default=42)
 parser.add_argument("--log_dir", type=str, default="/workspace/isaaclab/source/fusion_hexapod/logs/")
 parser.add_argument("--experiment_name", type=str, default="hexapod_lowlevel_6phase_rslrl_tracking_v1")
 parser.add_argument("--run_name", type=str, default="")
 parser.add_argument("--logger", type=str, default="tensorboard", choices=["tensorboard", "wandb", "neptune"])
+parser.add_argument(
+    "--render_interval",
+    type=int,
+    default=None,
+    help=(
+        "Cada cuántos physics steps renderizar. En GUI, valores más altos aceleran "
+        "el entrenamiento a costa de una visualización más entrecortada. Ej: 16 o 32."
+    ),
+)
+parser.add_argument(
+    "--debug_env_count",
+    type=int,
+    default=1,
+    help="Cantidad de entornos con debug detallado por step. Bajar esto acelera entrenamiento con GUI.",
+)
 
 parser.add_argument(
     "--tracking_key",
@@ -293,6 +308,49 @@ def write_yaml(path: Path, payload: dict):
         )
 
 
+def build_env_cfg_snapshot(env_cfg: HexapodLowLevel6PhaseEnvCfg) -> dict[str, Any]:
+    """Keep config logging small enough to avoid stalling before training starts."""
+    return {
+        "sim": {
+            "device": env_cfg.sim.device,
+            "dt": env_cfg.sim.dt,
+            "render_interval": env_cfg.sim.render_interval,
+            "gravity": env_cfg.sim.gravity,
+        },
+        "scene": {
+            "num_envs": env_cfg.scene.num_envs,
+            "env_spacing": env_cfg.scene.env_spacing,
+            "replicate_physics": env_cfg.scene.replicate_physics,
+        },
+        "env": {
+            "decimation": env_cfg.decimation,
+            "episode_length_s": env_cfg.episode_length_s,
+            "action_space": env_cfg.action_space,
+            "observation_space": env_cfg.observation_space,
+            "command_resample_s": env_cfg.command_resample_s,
+            "max_d_cmd_rich": env_cfg.max_d_cmd_rich,
+            "default_rich_command": env_cfg.default_rich_command,
+            "debug_env_count": env_cfg.debug_env_count,
+        },
+        "termination": {
+            "base_height_min": env_cfg.base_height_min,
+            "base_height_band": env_cfg.base_height_band,
+            "base_height_band_timeout_s": env_cfg.base_height_band_timeout_s,
+            "terminate_on_base_contact": env_cfg.terminate_on_base_contact,
+            "base_contact_force_threshold": env_cfg.base_contact_force_threshold,
+            "max_lateral": env_cfg.max_lateral,
+            "roll_limit": env_cfg.roll_limit,
+            "pitch_limit": env_cfg.pitch_limit,
+        },
+        "curriculum": {
+            "use_curriculum": env_cfg.use_curriculum,
+            "curriculum_initial_progress": env_cfg.curriculum_initial_progress,
+            "curriculum_delta_per_env_reset": env_cfg.curriculum_delta_per_env_reset,
+            "curriculum_use_perf_gate": env_cfg.curriculum_use_perf_gate,
+        },
+    }
+
+
 # -----------------------------------------------------------------------------
 # RUNNER CFG
 # -----------------------------------------------------------------------------
@@ -336,8 +394,8 @@ class HexapodLowLevel6PhasePPORunnerCfg(RslRlOnPolicyRunnerCfg):
         clip_param=0.2,
         entropy_coef=0.001,
         num_learning_epochs=5,
-        num_mini_batches=4,
-        learning_rate=1.0e-4,
+        num_mini_batches=8,
+        learning_rate=3.0e-4,
         schedule="adaptive",
         gamma=0.99,
         lam=0.95,
@@ -601,6 +659,9 @@ def main():
     env_cfg.scene.num_envs = args_cli.num_envs
     env_cfg.sim.device = device
     env_cfg.seed = args_cli.seed
+    env_cfg.debug_env_count = max(0, int(args_cli.debug_env_count))
+    if args_cli.render_interval is not None:
+        env_cfg.sim.render_interval = max(1, int(args_cli.render_interval))
 
     print("[DEBUG] Creating HexapodLowLevel6PhaseEnv...", flush=True)
     env = HexapodLowLevel6PhaseEnv(cfg=env_cfg)
@@ -658,7 +719,7 @@ def main():
             "env_class": HexapodLowLevel6PhaseEnv.__name__,
             "env_cfg_module": HexapodLowLevel6PhaseEnvCfg.__module__,
             "env_cfg_class": HexapodLowLevel6PhaseEnvCfg.__name__,
-            "env_cfg_snapshot": env_cfg.to_dict() if hasattr(env_cfg, "to_dict") else None,
+            "env_cfg_snapshot": build_env_cfg_snapshot(env_cfg),
             "runtime_overrides": {
                 "num_envs": args_cli.num_envs,
                 "seed": args_cli.seed,

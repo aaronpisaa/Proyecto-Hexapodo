@@ -20,8 +20,8 @@ class LowLevelRuntime:
         self.env = env
         self.device = device
 
-        obs_dim = env.cfg.observation_space
-        act_dim = env.cfg.action_space
+        obs_dim = getattr(env.cfg, "lowlevel_observation_space", env.cfg.observation_space)
+        act_dim = getattr(env.cfg, "lowlevel_action_space", env.cfg.action_space)
 
         # Espacios ficticios mínimos para skrl model
         class DummySpace:

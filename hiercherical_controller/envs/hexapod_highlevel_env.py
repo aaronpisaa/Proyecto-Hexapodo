@@ -32,7 +32,7 @@ class HexapodHighLevelEnv(HexapodLowLevel6PhaseEnv):
         self._goal = torch.tensor(cfg.default_goal, dtype=torch.float32, device=self.device).repeat(self.num_envs, 1)
         self._prev_goal_dist = torch.zeros(self.num_envs, dtype=torch.float32, device=self.device)
 
-        self._high_actions = torch.zeros((self.num_envs, 6), dtype=torch.float32, device=self.device)
+        self._high_actions = torch.zeros((self.num_envs, 5), dtype=torch.float32, device=self.device)
 
         # VAE frozen
         self._vae = FrozenVAEEncoder(cfg.terrain_patch_dim, cfg.vae_latent_dim).to(self.device)
@@ -192,13 +192,12 @@ class HexapodHighLevelEnv(HexapodLowLevel6PhaseEnv):
     # Map high-level action -> rich locomotion command
     # ---------------------------------------------------------
     def _high_action_to_rich_cmd(self, actions: torch.Tensor) -> torch.Tensor:
-        cmds = torch.zeros((self.num_envs, 6), dtype=torch.float32, device=self.device)
+        cmds = torch.zeros((self.num_envs, 5), dtype=torch.float32, device=self.device)
 
         cmds[:, 0] = torch.clamp(0.45 + 0.35 * actions[:, 0], -0.1, 0.8)   # vx_cmd
         cmds[:, 1] = torch.clamp(1.0 * actions[:, 1], -1.2, 1.2)            # wz_cmd
         cmds[:, 2] = torch.clamp(0.30 + 0.20 * actions[:, 2], 0.05, 0.8)    # step_height
         cmds[:, 3] = torch.clamp(0.45 + 0.25 * actions[:, 3], 0.1, 1.0)     # step_length
         cmds[:, 4] = torch.clamp(0.20 * (actions[:, 4] + 1.0) / 2.0, 0.0, 0.4)  # clearance
-        cmds[:, 5] = torch.clamp(actions[:, 5], -1.0, 1.0)                   # gait_mix
 
         return cmds

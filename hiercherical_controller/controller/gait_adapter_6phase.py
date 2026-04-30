@@ -14,7 +14,7 @@ class GaitAdapter6Phase:
     def map(self, rich_cmds: torch.Tensor, low_actions: torch.Tensor):
         """
         rich_cmds:
-          [vx_cmd, wz_cmd, step_height, step_length, clearance, gait_id, gait_mix]
+          [vx_cmd, wz_cmd, step_height, step_length, clearance]
 
         low_actions:
           [d_freq, d_step_len, d_step_h, d_k, dphi_1 ... dphi_6]
@@ -24,14 +24,12 @@ class GaitAdapter6Phase:
         step_h = self._clip(rich_cmds[:, 2], 0.05, 1.0)
         step_l = self._clip(rich_cmds[:, 3], 0.05, 1.0)
         clearance = self._clip(rich_cmds[:, 4], 0.0, 1.0)
-        gait_id = self._clip(torch.round(rich_cmds[:, 5]), 0.0, 2.0)
-        gait_mix = self._clip(rich_cmds[:, 6], -1.0, 1.0)
 
         d_freq = 0.35 * low_actions[:, 0]
         d_step_len = 0.25 * low_actions[:, 1]
         d_step_h = 0.25 * low_actions[:, 2]
         d_k = 1.0 * low_actions[:, 3]
-        dphi = 0.30 * low_actions[:, 4:10]
+        dphi = 0.10 * low_actions[:, 4:10]
 
         # ------------------------------------------------------------------
         # frecuencia
@@ -110,8 +108,6 @@ class GaitAdapter6Phase:
 
         return {
             "freq_hz": freq_hz,
-            "gait_id": gait_id,
-            "gait_mix": gait_mix,
             "A1": A1,
             "A2": A2,
             "A3": A3,

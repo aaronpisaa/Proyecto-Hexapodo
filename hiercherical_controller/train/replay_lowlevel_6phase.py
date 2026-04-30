@@ -138,7 +138,7 @@ def print_row(i: int, ep: int, reward: float, d: dict, action_list: list[float])
         f"{i:5d} | {ep:3d} | {reward:8.4f} | "
         f"{g('vx_cmd'):6.2f} {g('vx_meas'):6.2f} | "
         f"{g('wz_cmd'):7.2f} {g('wz_meas'):7.2f} | "
-        f"{g('step_h'):5.2f} {g('step_l'):5.2f} {g('clearance'):5.2f} {g('gait_mix'):6.2f} | "
+        f"{g('step_h'):5.2f} {g('step_l'):5.2f} {g('clearance'):5.2f} | "
         f"{g('freq_hz'):5.2f} | "
         f"{a[0]:6.2f} {a[1]:6.2f} {a[2]:6.2f} {a[3]:6.2f} {a[4]:6.2f} {a[5]:6.2f}"
     )
@@ -302,7 +302,6 @@ def main():
                 "step_h": float(d.get("step_h", 0.0)),
                 "step_l": float(d.get("step_l", 0.0)),
                 "clearance": float(d.get("clearance", 0.0)),
-                "gait_mix": float(d.get("gait_mix", 0.0)),
                 "freq_hz": float(d.get("freq_hz", 0.0)),
             }
 

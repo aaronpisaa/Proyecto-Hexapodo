@@ -9,8 +9,12 @@ from .hexapod_lowlevel_6phase_env_cfg import HexapodLowLevel6PhaseEnvCfg
 @configclass
 class HexapodHighLevelEnvCfg(HexapodLowLevel6PhaseEnvCfg):
     # high-level action:
-    # [vx_cmd, wz_cmd, step_height, step_length, clearance, gait_mix]
-    action_space: int = 6
+    # [vx_cmd, wz_cmd, step_height, step_length, clearance]
+    action_space: int = 5
+
+    # frozen low-level policy interface
+    lowlevel_observation_space: int = 37
+    lowlevel_action_space: int = 10
 
     # z_vae(32) + base_lin_vel(3) + base_ang_vel(3) + roll_pitch(2)
     # + contacts(6) + goal_local_xy(2) + goal_dist,sin_h,cos_h(3)

@@ -17,13 +17,10 @@ class CPG6Config:
 
 class CPG6:
     """
-    CPG de 6 fases con soporte de:
-      - gait_id discreto:
-          0 -> tripod
-          1 -> ripple
-          2 -> wave
-      - gait_mix continuo:
-          ajuste fino alrededor del gait base
+    CPG de 6 fases con patrón base ripple.
+
+    El low-level no recibe gait_id/gait_mix: aprende ajustes residuales de fase
+    sobre un patrón base estable para caminar y girar.
 
     Orden patas:
         0 -> LF
@@ -51,122 +48,27 @@ class CPG6:
             (2, 5, "mirror"),
         ]
 
+        self._ripple_offsets = torch.tensor(
+            [0.0, 0.45 * math.pi, 0.90 * math.pi, 0.75 * math.pi, 1.20 * math.pi, 1.65 * math.pi],
+            dtype=torch.float32,
+            device=device,
+        )
+
     def reset(self, env_ids: torch.Tensor | None = None):
+        phase0 = torch.rand((self.num_envs if env_ids is None else len(env_ids), 1), device=self.device) * (2.0 * math.pi)
+        phi = torch.remainder(self._ripple_offsets.view(1, 6) + phase0, 2.0 * math.pi)
         if env_ids is None:
-            self.phi[:] = torch.rand_like(self.phi) * (2.0 * math.pi)
+            self.phi[:] = phi
         else:
-            self.phi[env_ids] = torch.rand((len(env_ids), 6), device=self.device) * (2.0 * math.pi)
-
-    @staticmethod
-    def _gait_base_targets(gait_id: torch.Tensor):
-        """
-        gait_id:
-          0 tripod
-          1 ripple
-          2 wave
-        """
-        gait_id = torch.clamp(torch.round(gait_id), 0.0, 2.0)
-
-        tripod_mirror = math.pi
-        tripod_chain = 0.0
-
-        ripple_mirror = 0.75 * math.pi
-        ripple_chain = 0.45 * math.pi
-
-        wave_mirror = 0.50 * math.pi
-        wave_chain = 0.66 * math.pi
-
-        psi_mirror = torch.where(
-            gait_id < 0.5,
-            torch.full_like(gait_id, tripod_mirror),
-            torch.where(
-                gait_id < 1.5,
-                torch.full_like(gait_id, ripple_mirror),
-                torch.full_like(gait_id, wave_mirror),
-            ),
-        )
-
-        psi_chain = torch.where(
-            gait_id < 0.5,
-            torch.full_like(gait_id, tripod_chain),
-            torch.where(
-                gait_id < 1.5,
-                torch.full_like(gait_id, ripple_chain),
-                torch.full_like(gait_id, wave_chain),
-            ),
-        )
-
-        return psi_mirror, psi_chain
-
-    @staticmethod
-    def _apply_gait_mix(base_mirror: torch.Tensor, base_chain: torch.Tensor, gait_mix: torch.Tensor, gait_id: torch.Tensor):
-        """
-        gait_mix en [-1, 1] ajusta fino alrededor del gait base.
-
-        Para cada gait:
-          tripod: puede acercarse hacia ripple
-          ripple: puede acercarse hacia tripod o wave
-          wave  : puede acercarse hacia ripple
-        """
-        gait_mix = torch.clamp(gait_mix, -1.0, 1.0)
-        gait_id = torch.clamp(torch.round(gait_id), 0.0, 2.0)
-
-        tripod_mirror = math.pi
-        tripod_chain = 0.0
-
-        ripple_mirror = 0.75 * math.pi
-        ripple_chain = 0.45 * math.pi
-
-        wave_mirror = 0.50 * math.pi
-        wave_chain = 0.66 * math.pi
-
-        psi_mirror = base_mirror.clone()
-        psi_chain = base_chain.clone()
-
-        tripod_mask = gait_id < 0.5
-        ripple_mask = (gait_id >= 0.5) & (gait_id < 1.5)
-        wave_mask = gait_id >= 1.5
-
-        if torch.any(tripod_mask):
-            gm = gait_mix[tripod_mask]
-            alpha = 0.5 * (gm + 1.0)  # -1..1 -> 0..1
-            psi_mirror[tripod_mask] = tripod_mirror + alpha * (ripple_mirror - tripod_mirror)
-            psi_chain[tripod_mask] = tripod_chain + alpha * (ripple_chain - tripod_chain)
-
-        if torch.any(ripple_mask):
-            gm = gait_mix[ripple_mask]
-            neg = gm < 0.0
-            pos = ~neg
-
-            if torch.any(neg):
-                alpha = gm[neg] + 1.0  # -1..0 -> 0..1
-                psi_mirror[ripple_mask][neg] = tripod_mirror + alpha * (ripple_mirror - tripod_mirror)
-                psi_chain[ripple_mask][neg] = tripod_chain + alpha * (ripple_chain - tripod_chain)
-
-            if torch.any(pos):
-                alpha = gm[pos]  # 0..1
-                psi_mirror[ripple_mask][pos] = ripple_mirror + alpha * (wave_mirror - ripple_mirror)
-                psi_chain[ripple_mask][pos] = ripple_chain + alpha * (wave_chain - ripple_chain)
-
-        if torch.any(wave_mask):
-            gm = gait_mix[wave_mask]
-            alpha = 0.5 * (gm + 1.0)  # 0..1
-            psi_mirror[wave_mask] = ripple_mirror + alpha * (wave_mirror - ripple_mirror)
-            psi_chain[wave_mask] = ripple_chain + alpha * (wave_chain - ripple_chain)
-
-        return psi_mirror, psi_chain
+            self.phi[env_ids] = phi
 
     def step(
         self,
         freq_hz: torch.Tensor,
-        gait_id: torch.Tensor,
-        gait_mix: torch.Tensor,
         dphi_bias: torch.Tensor,
         dk: torch.Tensor,
     ):
         freq_hz = freq_hz.view(-1)
-        gait_id = gait_id.view(-1)
-        gait_mix = gait_mix.view(-1)
         dk = dk.view(-1)
 
         if dphi_bias.ndim != 2 or dphi_bias.shape[1] != 6:
@@ -175,8 +77,8 @@ class CPG6:
         omega = 2.0 * math.pi * freq_hz.unsqueeze(-1).repeat(1, 6)
         phi_dot = omega.clone()
 
-        base_mirror, base_chain = self._gait_base_targets(gait_id)
-        psi_mirror, psi_chain = self._apply_gait_mix(base_mirror, base_chain, gait_mix, gait_id)
+        psi_mirror = torch.full_like(freq_hz, 0.75 * math.pi)
+        psi_chain = torch.full_like(freq_hz, 0.45 * math.pi)
 
         k = torch.clamp(self.cfg.coupling_gain + dk, 0.0, 8.0)
 
