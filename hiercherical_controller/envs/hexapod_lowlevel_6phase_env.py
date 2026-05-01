@@ -364,12 +364,16 @@ class HexapodLowLevel6PhaseEnv(DirectRLEnv):
         err_wz = wz_b - wz_cmd
 
         # Base reward: tracking + posture + height + light regularization.
-        r_track_vx = runtime["rew_track_vx"] * torch.exp(-12.0 * err_vx * err_vx)
-        r_track_wz = runtime["rew_track_wz"] * torch.exp(-6.0 * err_wz * err_wz)
+        # The sharper kernels and L1 terms make forward/yaw command errors
+        # materially more expensive than merely staying upright.
+        r_track_vx = runtime["rew_track_vx"] * torch.exp(-25.0 * err_vx * err_vx)
+        r_track_wz = runtime["rew_track_wz"] * torch.exp(-12.0 * err_wz * err_wz)
+        r_track_vx_l1 = -0.75 * torch.abs(err_vx)
+        r_track_wz_l1 = -0.50 * torch.abs(err_wz)
 
         tracking_exp = r_track_vx + r_track_wz
-        tracking_l1 = -(torch.abs(err_vx) + torch.abs(err_wz))
-        tracking_total = tracking_exp
+        tracking_l1 = r_track_vx_l1 + r_track_wz_l1
+        tracking_total = tracking_exp + tracking_l1
 
         r_survival = torch.full_like(vx_b, self.cfg.rew_survival)
 
@@ -398,6 +402,8 @@ class HexapodLowLevel6PhaseEnv(DirectRLEnv):
         reward = (
             r_track_vx
             + r_track_wz
+            + r_track_vx_l1
+            + r_track_wz_l1
             + r_survival
             + r_upright
             + r_height
@@ -415,6 +421,8 @@ class HexapodLowLevel6PhaseEnv(DirectRLEnv):
         self.extras["log"] = {
             "Reward/track_vx": r_track_vx.mean().detach(),
             "Reward/track_wz": r_track_wz.mean().detach(),
+            "Reward/track_vx_l1": r_track_vx_l1.mean().detach(),
+            "Reward/track_wz_l1": r_track_wz_l1.mean().detach(),
             "Reward/survival": r_survival.mean().detach(),
             "Reward/upright": r_upright.mean().detach(),
             "Reward/height": r_height.mean().detach(),

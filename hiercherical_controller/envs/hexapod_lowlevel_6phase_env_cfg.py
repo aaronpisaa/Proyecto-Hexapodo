@@ -225,8 +225,8 @@ class HexapodLowLevel6PhaseEnvCfg(DirectRLEnvCfg):
     curriculum_rew_track_vx_easy: float = 6.0
     curriculum_rew_track_vx_hard: float = 5.5
 
-    curriculum_rew_track_wz_easy: float = 1.2
-    curriculum_rew_track_wz_hard: float = 2.2
+    curriculum_rew_track_wz_easy: float = 2.0
+    curriculum_rew_track_wz_hard: float = 3.0
 
     curriculum_rew_action_rate_easy: float = 0.01
     curriculum_rew_action_rate_hard: float = 0.03

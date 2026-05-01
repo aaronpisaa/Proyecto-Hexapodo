@@ -372,7 +372,7 @@ class HexapodLowLevel6PhasePPORunnerCfg(RslRlOnPolicyRunnerCfg):
     clip_actions = None
 
     actor = RslRlMLPModelCfg(
-        hidden_dims=[1024, 512],
+        hidden_dims=[512, 256],
         activation="elu",
         obs_normalization=False,
         distribution_cfg=RslRlMLPModelCfg.GaussianDistributionCfg(
@@ -382,7 +382,7 @@ class HexapodLowLevel6PhasePPORunnerCfg(RslRlOnPolicyRunnerCfg):
     )
 
     critic = RslRlMLPModelCfg(
-        hidden_dims=[1024, 512],
+        hidden_dims=[512, 256],
         activation="elu",
         obs_normalization=False,
         distribution_cfg=None,
